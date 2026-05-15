@@ -20,6 +20,18 @@ namespace
     constexpr float TileSize = 64.f;
     constexpr float WindowWidth = 1280.f;
     constexpr float WindowHeight = 768.f;
+    constexpr float HorizontalAcceleration = 1.00f;
+    constexpr float GroundFriction = 0.5f;
+    constexpr float AirFriction = 0.08f;
+
+    float MoveTowards(const float current, const float target, const float step)
+    {
+        if (current < target)
+            return std::min(current + step, target);
+        if (current > target)
+            return std::max(current - step, target);
+        return current;
+    }
 }
 
 GameScene::GameScene(GameEngine& gameEngine)
@@ -217,17 +229,27 @@ void GameScene::HandleInput()
         auto& velocity = velocities.Get(entity);
         auto& animation = animationStates.Get(entity);
 
-        velocity.Value.x = 0.f;
-        if (actionMap[Actions::MoveLeft]->Type() == Start)
+        const bool moveLeft = actionMap[Actions::MoveLeft]->Type() == Start; //||
+            //sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A);
+        const bool moveRight = actionMap[Actions::MoveRight]->Type() == Start; //||
+            //sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D);
+
+        if (moveLeft && !moveRight)
         {
-            velocity.Value.x = -velocity.MoveSpeed;
+            velocity.Value.x = MoveTowards(velocity.Value.x, -velocity.MoveSpeed, HorizontalAcceleration);
             player.Facing = -1;
         }
-        if (actionMap[Actions::MoveRight]->Type() == Start)
+        else if (moveRight && !moveLeft)
         {
-            velocity.Value.x = velocity.MoveSpeed;
+            velocity.Value.x = MoveTowards(velocity.Value.x, velocity.MoveSpeed, HorizontalAcceleration);
             player.Facing = 1;
         }
+        else
+        {
+            const float friction = player.OnGround ? GroundFriction : AirFriction;
+            velocity.Value.x = MoveTowards(velocity.Value.x, 0.f, friction);
+        }
+
         if (actionMap[Actions::Jump]->Type() == Start && player.OnGround)
         {
             velocity.Value.y = -velocity.JumpSpeed;
@@ -257,6 +279,10 @@ void GameScene::UpdatePhysics()
     auto& gravity = world.GetStorage<GravityComponent>();
     auto& tiles = world.GetStorage<TileTag>();
     auto& finishes = world.GetStorage<FinishTag>();
+    auto& bricks = world.GetStorage<BrickTag>();
+
+    const std::vector<int> solidTiles(tiles.Entities().begin(), tiles.Entities().end());
+    std::vector<int> bricksToRemove;
 
     for (const int entity : players.Entities())
     {
@@ -271,21 +297,38 @@ void GameScene::UpdatePhysics()
         player.OnGround = false;
 
         transform.Position.x += velocity.Value.x;
-        for (const int tile : tiles.Entities())
+        for (const int tile : solidTiles)
         {
-            if (Intersects(entity, tile))
+            if (!world.IsEntityAlive(tile))
+                continue;
+
+            const auto playerBounds = Bounds(entity);
+            const auto tileBounds = Bounds(tile);
+            const sf::FloatRect previousPlayerBounds(
+                {transform.PreviousPosition.x - playerBounds.size.x / 2.f,
+                    transform.PreviousPosition.y - playerBounds.size.y / 2.f},
+                playerBounds.size);
+            const auto intersection = playerBounds.findIntersection(tileBounds);
+            const bool wasVerticallyInside =
+                previousPlayerBounds.position.y + previousPlayerBounds.size.y > tileBounds.position.y + 1.f &&
+                previousPlayerBounds.position.y < tileBounds.position.y + tileBounds.size.y - 1.f;
+
+            if (intersection.has_value() && wasVerticallyInside)
             {
                 if (velocity.Value.x > 0.f)
-                    transform.Position.x = Bounds(tile).position.x - Bounds(entity).size.x / 2.f;
+                    transform.Position.x = tileBounds.position.x - playerBounds.size.x / 2.f;
                 else if (velocity.Value.x < 0.f)
-                    transform.Position.x = Bounds(tile).position.x + Bounds(tile).size.x + Bounds(entity).size.x / 2.f;
+                    transform.Position.x = tileBounds.position.x + tileBounds.size.x + playerBounds.size.x / 2.f;
                 velocity.Value.x = 0.f;
             }
         }
 
         transform.Position.y += velocity.Value.y;
-        for (const int tile : tiles.Entities())
+        for (const int tile : solidTiles)
         {
+            if (!world.IsEntityAlive(tile))
+                continue;
+
             if (!Intersects(entity, tile))
                 continue;
 
@@ -297,8 +340,8 @@ void GameScene::UpdatePhysics()
             else if (velocity.Value.y < 0.f)
             {
                 transform.Position.y = Bounds(tile).position.y + Bounds(tile).size.y + Bounds(entity).size.y / 2.f;
-                if (world.GetStorage<BrickTag>().Has(tile))
-                    world.RemoveEntity(tile);
+                if (bricks.Has(tile) && std::ranges::find(bricksToRemove, tile) == bricksToRemove.end())
+                    bricksToRemove.push_back(tile);
             }
             velocity.Value.y = 0.f;
         }
@@ -318,6 +361,12 @@ void GameScene::UpdatePhysics()
             transform.Position = player.Spawn;
             velocity.Value = {};
         }
+    }
+
+    for (const int brick : bricksToRemove)
+    {
+        if (world.IsEntityAlive(brick))
+            world.RemoveEntity(brick);
     }
 }
 
