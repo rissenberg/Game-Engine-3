@@ -18,6 +18,24 @@
   },
   "Decorations": [
     {
+      "Name": "HillBig",
+      "BaseTexture": "Hill Big"
+    },
+    {
+      "Name": "HillSmall",
+      "BaseTexture": "Hill Small"
+    },
+    {
+      "Name": "Cloud",
+      "BaseTexture": "Cloud"
+    }
+  ],
+  "Tiles": [
+    {
+      "Name": "Tile",
+      "BaseTexture": "Tile"
+    },
+    {
       "Name": "PipeLeft",
       "BaseTexture": "Pipe L"
     },
@@ -34,9 +52,6 @@
       "BaseTexture": "Pipe Up R"
     }
   ],
-  "Tile": {
-    "BaseTexture": "Tile"
-  },
   "Brick": {
     "BaseTexture": "Brick Tile",
     "DestroyAnimation": "ExplosionAnim"

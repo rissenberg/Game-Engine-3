@@ -59,6 +59,18 @@
     {
       "name": "Finish",
       "path": "Assets/Textures/finish.png"
+    },
+    {
+      "name": "Hill Big",
+      "path": "Assets/Textures/hillBig.png"
+    },
+    {
+      "name": "Hill Small",
+      "path": "Assets/Textures/hillSmall.png"
+    },
+    {
+      "name": "Cloud",
+      "path": "Assets/Textures/cloud.png"
     }
   ],
   "Animations": [

@@ -37,14 +37,23 @@ void GameScene::LoadLevel()
 
         if (name == "Player")
             CreatePlayer(position);
-        else if (name == "Tile")
-            CreateTile(_config["Tile"]["BaseTexture"].get<std::string>(), position);
         else if (name == "Brick")
             CreateTile(_config["Brick"]["BaseTexture"].get<std::string>(), position, true);
         else if (name == "Finish")
             CreateFinish(position);
         else
         {
+            const auto& tiles = _config["Tiles"];
+            const auto tile = std::ranges::find_if(tiles, [&](const json& tileConfig)
+            {
+                return tileConfig.at("Name").get<std::string>() == name;
+            });
+            if (tile != tiles.end())
+            {
+                CreateTile(tile->at("BaseTexture").get<std::string>(), position);
+                continue;
+            }
+
             const auto& decorations = _config["Decorations"];
             const auto found = std::ranges::find_if(decorations, [&](const json& decor)
             {
@@ -54,9 +63,6 @@ void GameScene::LoadLevel()
             {
                 const int entity = CreateTexturedEntity(found->at("BaseTexture").get<std::string>(), position, true);
                 world.GetStorage<DecorTag>().Add(entity, DecorTag {});
-                if (name == "PipeLeft" || name == "PipeRight" ||
-                    name == "PipeUpLeft" || name == "PipeUpRight")
-                    world.GetStorage<TileTag>().Add(entity, TileTag {});
             }
         }
     }
