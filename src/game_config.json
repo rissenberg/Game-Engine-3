@@ -1,0 +1,38 @@
+{
+  "Player": {
+    "Bbox": [42, 58],
+    "SX": 5,
+    "JY": 17,
+    "SM": 20,
+    "GY": 1,
+    "BasePose": "RunAnim",
+    "Animations": ["RunAnim"]
+  },
+  "Bullet": {
+    "BaseTexture": "Tile1",
+    "SX": 12,
+    "Radius": 10
+  },
+  "Decorations": [
+    {
+      "Name": "PipeLeft",
+      "BaseTexture": "Pipe L"
+    },
+    {
+      "Name": "PipeRight",
+      "BaseTexture": "Pipe R"
+    }
+  ],
+  "Tile": {
+    "BaseTexture": "Tile"
+  },
+  "Brick": {
+    "BaseTexture": "Brick Tile",
+    "DestroyAnimation": "RunAnim"
+  },
+  "Question": {
+    "BaseTexture": "Question Tile",
+    "InactiveTexture": "Question Inactive Tile",
+    "CoinAnimation": "RunAnim"
+  }
+}
