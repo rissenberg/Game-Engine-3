@@ -95,25 +95,26 @@ void GameScene::HandleInput(const float delta)
                 player.ShootAnimationTimer = player.ShootAnimationTime;
         }
 
-        std::string nextAnimation = _config["Player"]["BasePose"].get<std::string>();
+        const auto& playerConfig = _config[Objects::Player];
+        std::string nextAnimation = playerConfig["BasePose"].get<std::string>();
         bool shouldPlay = true;
         if (!player.OnGround)
         {
-            nextAnimation = _config["Player"].value("JumpPose", nextAnimation);
+            nextAnimation = playerConfig.value("JumpPose", nextAnimation);
             shouldPlay = false;
         }
         else if (std::abs(velocity.Value.x) > 0.01f)
         {
-            nextAnimation = _config["Player"].value("RunPose", nextAnimation);
+            nextAnimation = playerConfig.value("RunPose", nextAnimation);
         }
 
         if (player.OnGround && player.ShootAnimationTimer > 0.f)
         {
             if (std::abs(velocity.Value.x) > 0.01f)
-                nextAnimation = _config["Player"].value("ShootRunPose", nextAnimation);
+                nextAnimation = playerConfig.value("ShootRunPose", nextAnimation);
             else
             {
-                nextAnimation = _config["Player"].value("ShootIdlePose", nextAnimation);
+                nextAnimation = playerConfig.value("ShootIdlePose", nextAnimation);
                 shouldPlay = false;
             }
         }

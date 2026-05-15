@@ -1,14 +1,84 @@
 #include "GameScene.h"
 
+#include <algorithm>
 #include <cmath>
 #include <iomanip>
 #include <sstream>
+#include <unordered_map>
 #include <vector>
 
+#include <SFML/Graphics/RenderTexture.hpp>
+
+#include <imgui-SFML.h>
 #include <imgui.h>
 
 #include "../../../GameEngine/GameEngine.h"
 #include "../../AssetNames.h"
+
+namespace
+{
+    sf::Vector2f PreviewSize(const sf::Vector2i size)
+    {
+        constexpr float MinPreviewSide = 32.f;
+        constexpr float MaxPreviewSide = 96.f;
+
+        const float width = static_cast<float>(size.x);
+        const float height = static_cast<float>(size.y);
+        if (width <= 0.f || height <= 0.f)
+            return {MinPreviewSide, MinPreviewSide};
+
+        const float largestSide = std::max(width, height);
+        float scale = MaxPreviewSide / largestSide;
+        if (largestSide < MinPreviewSide)
+            scale = MinPreviewSide / largestSide;
+
+        return {width * scale, height * scale};
+    }
+
+    sf::Vector2f PreviewSize(const sf::Vector2u size)
+    {
+        return PreviewSize(sf::Vector2i(static_cast<int>(size.x), static_cast<int>(size.y)));
+    }
+
+    size_t PreviewFrame(const Animation& animation)
+    {
+        if (animation.FrameCount() <= 1)
+            return 0;
+
+        const double frameDuration = std::max<size_t>(1, animation.FrameDuration());
+        const auto frame = static_cast<size_t>(ImGui::GetTime() * 60.0 / frameDuration);
+        return frame % animation.FrameCount();
+    }
+
+    sf::RenderTexture& FontPreview(const std::string& name, const sf::Font& font)
+    {
+        static std::unordered_map<std::string, sf::RenderTexture> previews;
+
+        auto [it, inserted] = previews.try_emplace(name);
+        auto& preview = it->second;
+        if (inserted && !preview.resize({220, 52}))
+            return preview;
+
+        preview.clear(sf::Color(34, 36, 44));
+
+        sf::RectangleShape border({218.f, 50.f});
+        border.setPosition({1.f, 1.f});
+        border.setFillColor(sf::Color(48, 52, 64));
+        border.setOutlineColor(sf::Color(90, 96, 116));
+        border.setOutlineThickness(1.f);
+        preview.draw(border);
+
+        sf::Text text(font);
+        text.setString(name);
+        text.setCharacterSize(24);
+        text.setFillColor(sf::Color::White);
+        text.setPosition({14.f, 10.f});
+        preview.draw(text);
+
+        preview.display();
+        return preview;
+    }
+}
 
 void GameScene::Render()
 {
@@ -148,19 +218,41 @@ void GameScene::DrawDebugWindow()
         if (ImGui::BeginTabItem("Textures"))
         {
             for (const auto& [name, texture] : gameEngine.Assets().GetTextures())
-                ImGui::Button(name.c_str(), ImVec2(180.f, 28.f));
+            {
+                ImGui::PushID(name.c_str());
+                ImGui::TextUnformatted(name.c_str());
+                ImGui::Image(texture, PreviewSize(texture.getSize()), sf::Color::White, sf::Color(255, 255, 255, 80));
+                ImGui::Separator();
+                ImGui::PopID();
+            }
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Animations"))
         {
             for (const auto& [name, animation] : gameEngine.Assets().GetAnimations())
-                ImGui::Button(name.c_str(), ImVec2(180.f, 28.f));
+            {
+                ImGui::PushID(name.c_str());
+                ImGui::Text("%s (%zu frames)", name.c_str(), animation.FrameCount());
+
+                sf::Sprite sprite(animation.GetTexture());
+                sprite.setTextureRect(animation.FrameRect(PreviewFrame(animation)));
+                ImGui::Image(sprite, PreviewSize(animation.Size()), sf::Color::White, sf::Color(255, 255, 255, 80));
+
+                ImGui::Separator();
+                ImGui::PopID();
+            }
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Fonts"))
         {
             for (const auto& [name, font] : gameEngine.Assets().GetFonts())
-                ImGui::Button(name.c_str(), ImVec2(180.f, 28.f));
+            {
+                ImGui::PushID(name.c_str());
+                ImGui::TextUnformatted(name.c_str());
+                ImGui::Image(FontPreview(name, font), sf::Vector2f(220.f, 52.f));
+                ImGui::Separator();
+                ImGui::PopID();
+            }
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Entities"))

@@ -5,6 +5,7 @@
 #include <stdexcept>
 
 #include "../../../GameEngine/PathUtils.h"
+#include "../../AssetNames.h"
 
 using json = nlohmann::json;
 
@@ -35,11 +36,11 @@ void GameScene::LoadLevel()
         const auto name = object.at("name").get<std::string>();
         const auto position = GridToWorld(object.at("x").get<int>(), object.at("y").get<int>());
 
-        if (name == "Player")
+        if (name == Objects::Player)
             CreatePlayer(position);
-        else if (name == "Brick")
-            CreateTile(_config["Brick"]["BaseTexture"].get<std::string>(), position, true);
-        else if (name == "Finish")
+        else if (name == Objects::Brick)
+            CreateTile(_config[Objects::Brick]["BaseTexture"].get<std::string>(), position, true);
+        else if (name == Objects::Finish)
             CreateFinish(position);
         else
         {

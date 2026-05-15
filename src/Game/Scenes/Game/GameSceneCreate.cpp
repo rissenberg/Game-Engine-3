@@ -24,8 +24,9 @@ int GameScene::CreateTexturedEntity(const std::string& textureName, const sf::Ve
 int GameScene::CreatePlayer(const sf::Vector2f position)
 {
     const int entity = world.CreateEntity();
-    const auto& player = _config["Player"];
-    const auto& baseAnimation = gameEngine.Assets().GetAnimation(player["BasePose"].get<std::string>());
+    const auto& player = _config[Objects::Player];
+    const auto basePose = player["BasePose"].get<std::string>();
+    const auto& baseAnimation = gameEngine.Assets().GetAnimation(basePose);
 
     world.GetStorage<TransformComponent>().Add(entity, TransformComponent {position, position});
     world.GetStorage<SpriteComponent>().Add(entity, SpriteComponent {&baseAnimation.GetTexture(), baseAnimation.Size()});
@@ -57,7 +58,7 @@ int GameScene::CreatePlayer(const sf::Vector2f position)
     }
     world.GetStorage<AnimatorComponent>().Add(entity, animator);
     world.GetStorage<AnimationStateComponent>().Add(entity, AnimationStateComponent {
-        player["BasePose"].get<std::string>(), 0, 0, true, false, false
+        basePose, 0, 0, true, false, false
     });
 
     const int camera = world.CreateEntity();
@@ -84,16 +85,17 @@ int GameScene::CreateFinish(const sf::Vector2f position)
 
 int GameScene::CreateBullet(const sf::Vector2f position, const int direction)
 {
-    const int entity = CreateTexturedEntity(_config["Bullet"]["BaseTexture"].get<std::string>(), position, true);
+    const auto& bullet = _config[Assets::Bullet];
+    const int entity = CreateTexturedEntity(bullet["BaseTexture"].get<std::string>(), position, true);
     world.GetStorage<BulletTag>().Add(entity, BulletTag {direction});
     world.GetStorage<VelocityComponent>().Add(entity, VelocityComponent {
-        {direction * _config["Bullet"]["SX"].get<float>(), 0.f},
+        {direction * bullet["SX"].get<float>(), 0.f},
         0.f,
         0.f,
-        _config["Bullet"]["SX"].get<float>()
+        bullet["SX"].get<float>()
     });
     world.GetStorage<CircleColliderComponent>().Add(entity, CircleColliderComponent {
-        _config["Bullet"]["Radius"].get<float>()
+        bullet["Radius"].get<float>()
     });
     return entity;
 }
@@ -101,16 +103,17 @@ int GameScene::CreateBullet(const sf::Vector2f position, const int direction)
 int GameScene::CreateExplosion(const sf::Vector2f position)
 {
     const int entity = world.CreateEntity();
-    const auto& animation = gameEngine.Assets().GetAnimation(_config["Brick"]["DestroyAnimation"].get<std::string>());
+    const auto destroyAnimation = _config[Objects::Brick]["DestroyAnimation"].get<std::string>();
+    const auto& animation = gameEngine.Assets().GetAnimation(destroyAnimation);
 
     world.GetStorage<TransformComponent>().Add(entity, TransformComponent {position, position});
     world.GetStorage<SpriteComponent>().Add(entity, SpriteComponent {&animation.GetTexture(), animation.Size()});
 
     AnimatorComponent animator;
-    animator.Animations[_config["Brick"]["DestroyAnimation"].get<std::string>()] = &animation;
+    animator.Animations[destroyAnimation] = &animation;
     world.GetStorage<AnimatorComponent>().Add(entity, animator);
     world.GetStorage<AnimationStateComponent>().Add(entity, AnimationStateComponent {
-        _config["Brick"]["DestroyAnimation"].get<std::string>(), 0, 0, false, false, true
+        destroyAnimation, 0, 0, false, false, true
     });
     world.GetStorage<DestroyAfterAnimationTag>().Add(entity, DestroyAfterAnimationTag {});
     return entity;
