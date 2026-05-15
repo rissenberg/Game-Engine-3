@@ -4,9 +4,9 @@
 #include <iomanip>
 #include <sstream>
 
-#include "../../GameEngine/GameEngine.h"
-#include "../AssetNames.h"
-#include "GameScene.h"
+#include "../../../GameEngine/GameEngine.h"
+#include "../../AssetNames.h"
+#include "../Game/GameScene.h"
 
 MenuScene::MenuScene(GameEngine& gameEngine)
     : Scene(gameEngine),

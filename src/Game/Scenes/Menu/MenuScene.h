@@ -1,7 +1,7 @@
 #ifndef MENUSCENE_H
 #define MENUSCENE_H
 
-#include "../../GameEngine/Scene.h"
+#include "../../../GameEngine/Scene.h"
 
 class MenuScene final : public Scene
 {

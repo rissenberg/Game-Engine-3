@@ -25,14 +25,14 @@ set(SOURCES main.cpp
         GameEngine/Assets/Animation.h
         Game/AssetNames.h
         Game/Components.h
-        Game/Scenes/MenuScene.cpp
-        Game/Scenes/MenuScene.h
-        Game/Scenes/GameScene.cpp
-        Game/Scenes/GameScene.h
-        Game/Scenes/GameSceneLoad.cpp
-        Game/Scenes/GameSceneCreate.cpp
-        Game/Scenes/GameSceneUpdate.cpp
-        Game/Scenes/GameSceneDraw.cpp
+        Game/Scenes/Menu/MenuScene.cpp
+        Game/Scenes/Menu/MenuScene.h
+        Game/Scenes/Game/GameScene.cpp
+        Game/Scenes/Game/GameScene.h
+        Game/Scenes/Game/GameSceneLoad.cpp
+        Game/Scenes/Game/GameSceneCreate.cpp
+        Game/Scenes/Game/GameSceneUpdate.cpp
+        Game/Scenes/Game/GameSceneDraw.cpp
 )
 
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/Assets

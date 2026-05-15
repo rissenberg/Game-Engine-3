@@ -1,7 +1,7 @@
 #include "GameScene.h"
 
-#include "../../GameEngine/GameEngine.h"
-#include "../AssetNames.h"
+#include "../../../GameEngine/GameEngine.h"
+#include "../../AssetNames.h"
 
 int GameScene::CreateTexturedEntity(const std::string& textureName, const sf::Vector2f position, const bool centered)
 {

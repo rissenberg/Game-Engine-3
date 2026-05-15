@@ -6,8 +6,8 @@
 
 #include <imgui.h>
 
-#include "../../GameEngine/GameEngine.h"
-#include "../AssetNames.h"
+#include "../../../GameEngine/GameEngine.h"
+#include "../../AssetNames.h"
 
 void GameScene::Render()
 {

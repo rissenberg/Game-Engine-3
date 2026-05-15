@@ -5,8 +5,8 @@
 
 #include <nlohmann/json.hpp>
 
-#include "../../GameEngine/Scene.h"
-#include "../Components.h"
+#include "../../../GameEngine/Scene.h"
+#include "../../Components.h"
 
 enum class RenderMode
 {

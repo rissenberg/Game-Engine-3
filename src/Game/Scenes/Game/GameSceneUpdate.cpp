@@ -5,9 +5,9 @@
 #include <fstream>
 #include <vector>
 
-#include "../../GameEngine/GameEngine.h"
-#include "../AssetNames.h"
-#include "MenuScene.h"
+#include "../../../GameEngine/GameEngine.h"
+#include "../../AssetNames.h"
+#include "../Menu/MenuScene.h"
 
 float MoveTowards(const float current, const float target, const float step)
 {

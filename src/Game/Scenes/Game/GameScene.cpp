@@ -1,6 +1,6 @@
 #include "GameScene.h"
 
-#include "../AssetNames.h"
+#include "../../AssetNames.h"
 
 GameScene::GameScene(GameEngine& gameEngine)
     : Scene(gameEngine),

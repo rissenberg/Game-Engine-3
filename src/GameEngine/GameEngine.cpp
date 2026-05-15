@@ -4,7 +4,7 @@
 #include <imgui.h>
 #include <stdexcept>
 
-#include "../Game/Scenes/MenuScene.h"
+#include "../Game/Scenes/Menu/MenuScene.h"
 
 void GameEngine::Render()
 {

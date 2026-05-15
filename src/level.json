@@ -1,10 +1,11 @@
 [
-  { "name": "Cloud", "x": 5, "y": 9 },
-  { "name": "Cloud", "x": 14, "y": 8 },
-  { "name": "Cloud", "x": 22, "y": 9 },
-  { "name": "HillBig", "x": 2, "y": 3 },
-  { "name": "HillSmall", "x": 13, "y": 2 },
-  { "name": "HillBig", "x": 21, "y": 3 },
+  { "name": "Cloud", "x": 5, "y": 8 },
+  { "name": "Cloud", "x": 14, "y": 6 },
+  { "name": "Cloud", "x": 22, "y": 8 },
+  { "name": "Cloud", "x": 30, "y": 6 },
+  { "name": "HillBig", "x": 2, "y": 2 },
+  { "name": "HillBig", "x": 12, "y": 1 },
+  { "name": "HillBig", "x": 21, "y": 2 },
   { "name": "Player", "x": 2, "y": 2 },
   { "name": "Tile", "x": -1, "y": 0 },
   { "name": "Tile", "x": -1, "y": 1 },
@@ -39,6 +40,8 @@
   { "name": "Brick", "x": 6, "y": 4 },
   { "name": "Brick", "x": 7, "y": 4 },
   { "name": "Brick", "x": 3, "y": 3 },
+  { "name": "Brick", "x": 21, "y": 3 },
+  { "name": "Brick", "x": 22, "y": 3 },
   { "name": "Tile", "x": 12, "y": 2 },
   { "name": "Tile", "x": 13, "y": 2 },
   { "name": "PipeLeft", "x": 16, "y": 1 },
@@ -47,5 +50,5 @@
   { "name": "PipeRight", "x": 17, "y": 2 },
   { "name": "PipeUpLeft", "x": 16, "y": 3 },
   { "name": "PipeUpRight", "x": 17, "y": 3 },
-  { "name": "Finish", "x": 24, "y": 3 }
+  { "name": "Finish", "x": 25, "y": 3 }
 ]
