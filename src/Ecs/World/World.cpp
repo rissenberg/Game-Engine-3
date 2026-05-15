@@ -2,35 +2,75 @@
 
 void World::EntityComponentsChanged(const int e, const int storageId, const bool added)
 {
-    // ToDo: Логика обновления маски на сущности при изменении набора компонент на ней
+    if (!IsEntityAlive(e))
+        return;
+    if (added)
+        _entities[e].AddComponent(storageId);
+    else
+        _entities[e].RemoveComponent(storageId);
 }
 
 World::World()
 {
-    // ToDo: Инициализация мира и выделения памяти
+    _entities.reserve(DefaultEntitiesCapacity);
+    _freeEntities.reserve(DefaultEntitiesCapacity);
 }
 
 int World::CreateEntity()
 {
-    // ToDo: Логика создания новой сущности или переиспользования свободной сущности
+    if (!_freeEntities.empty())
+    {
+        const int e = _freeEntities.back();
+        _freeEntities.pop_back();
+        _entities[e].Recycle();
+        return e;
+    }
+
+    const int e = static_cast<int>(_entities.size());
+    _entities.emplace_back(e, 0);
+    return e;
 }
 
 void World::RemoveEntity(int e)
 {
-    // ToDo: Логика удаления сущности из мира и вычистки ее из хранилищ компонентов
+    if (!IsEntityAlive(e))
+        return;
+
+    const auto components = _entities[e].Components();
+    for (const int componentId : components)
+    {
+        for (const auto& storage : _componentStorages)
+        {
+            if (storage->Id() == componentId)
+            {
+                storage->Remove(e);
+                break;
+            }
+        }
+    }
+
+    _entities[e].Remove();
+    _freeEntities.push_back(e);
 }
 
 EntityId World::GetPackedEntity(const int e) const
 {
-    // ToDo: Логика получения упаковонной сущности для хранения в мире
+    if (!IsEntityAlive(e))
+        return InvalidEntity;
+    return _entities[e];
 }
 
 bool World::UnpackEntity(const EntityId &eId, int &e) const
 {
-    // ToDo: Логика распаковки и валидации сущности
+    if (eId.Id < 0 || eId.Id >= static_cast<int>(_entities.size()))
+        return false;
+    if (_entities[eId.Id] != eId || _entities[eId.Id].IsRemoved())
+        return false;
+    e = eId.Id;
+    return true;
 }
 
 bool World::IsEntityAlive(const int e) const
 {
-    // ToDo: Логика проверки жива сущность и корректна или нет
+    return e >= 0 && e < static_cast<int>(_entities.size()) && !_entities[e].IsRemoved();
 }

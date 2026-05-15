@@ -29,11 +29,11 @@ protected:
 public:
     virtual ~Scene() = default;
 
-    // ToDo:
     Scene(GameEngine& gameEngine);
 
     virtual void Init() = 0;
     virtual void Update(float delta) = 0;
+    virtual void Render() = 0;
 };
 
 #endif //SCENE_H

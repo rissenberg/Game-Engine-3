@@ -9,7 +9,6 @@
 #include "Sample/Systems/InitSystem.h"
 #include "Sample/Systems/InputSystem.h"
 #include "Sample/Systems/MovementSystem.h"
-#include "Sample/Systems/RenderSystem.h"
 
 int main() {
     setlocale(LC_ALL, "");

@@ -10,11 +10,14 @@ class FilterBuilder
     std::vector<std::shared_ptr<BaseComponentStorage>> _componentStorages;
 
 public:
-    // ToDo:
     FilterBuilder(World& world);
 
     template <typename T>
-    FilterBuilder& With();
+    FilterBuilder& With()
+    {
+        _componentStorages.push_back(_world.GetRawStorage<T>());
+        return *this;
+    }
 
     Filter Build() const;
 };

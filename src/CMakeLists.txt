@@ -16,20 +16,33 @@ set(SOURCES main.cpp
         GameEngine/GameEngine.cpp
         GameEngine/GameEngine.h
         GameEngine/GameEngineConfiguration.h
+        GameEngine/PathUtils.h
         GameEngine/Scene.cpp
         GameEngine/Scene.h
         GameEngine/Assets/AssetManager.cpp
         GameEngine/Assets/AssetManager.h
         GameEngine/Assets/Animation.cpp
         GameEngine/Assets/Animation.h
+        Game/AssetNames.h
+        Game/Components.h
+        Game/Scenes/MenuScene.cpp
+        Game/Scenes/MenuScene.h
+        Game/Scenes/GameScene.cpp
+        Game/Scenes/GameScene.h
 )
 
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/Assets
         DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 file(COPY assets.json
         DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
-file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/Shaders
+file(COPY game_config.json
         DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+file(COPY level.json
+        DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Shaders)
+        file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/Shaders
+                DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+endif()
 
 add_subdirectory(Ecs)
 

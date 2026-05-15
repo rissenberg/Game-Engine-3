@@ -99,7 +99,8 @@ public:
         std::is_same<MouseMove, T>::value, void>::type
     RegisterInput(const T type, std::shared_ptr<InputAction> action) const
     {
-        // ToDo: Логика регистрации инпута
+        if (_inputManager)
+            _inputManager->RegisterInput(_currentScene, type, action);
     }
 };
 

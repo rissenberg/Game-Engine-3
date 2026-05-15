@@ -15,8 +15,8 @@ class InputAction
     sf::Vector2i _value2;
 
 public:
-    InputAction() = default;
-    InputAction(const std::string& name) : _name(name) {}
+    InputAction() : _type(None), _value(0), _value2(0, 0) {}
+    InputAction(const std::string& name) : _name(name), _type(None), _value(0), _value2(0, 0) {}
 
     const std::string& Name() const { return _name; }
     ActionType& Type() { return _type; }
