@@ -60,6 +60,7 @@ void GameScene::HandleInput(const float delta)
         auto& animation = animationStates.Get(entity);
 
         player.ShootCooldown = std::max(0.f, player.ShootCooldown - delta);
+        player.ShootAnimationTimer = std::max(0.f, player.ShootAnimationTimer - delta);
 
         const bool moveLeft = actionMap[Actions::MoveLeft]->Type() == Start;
         const bool moveRight = actionMap[Actions::MoveRight]->Type() == Start;
@@ -90,6 +91,8 @@ void GameScene::HandleInput(const float delta)
             const auto pos = transforms.Get(entity).Position + sf::Vector2f(player.Facing * 36.f, -8.f);
             CreateBullet(pos, player.Facing);
             player.ShootCooldown = player.ShootDelay;
+            if (player.OnGround)
+                player.ShootAnimationTimer = player.ShootAnimationTime;
         }
 
         std::string nextAnimation = _config["Player"]["BasePose"].get<std::string>();
@@ -102,6 +105,17 @@ void GameScene::HandleInput(const float delta)
         else if (std::abs(velocity.Value.x) > 0.01f)
         {
             nextAnimation = _config["Player"].value("RunPose", nextAnimation);
+        }
+
+        if (player.OnGround && player.ShootAnimationTimer > 0.f)
+        {
+            if (std::abs(velocity.Value.x) > 0.01f)
+                nextAnimation = _config["Player"].value("ShootRunPose", nextAnimation);
+            else
+            {
+                nextAnimation = _config["Player"].value("ShootIdlePose", nextAnimation);
+                shouldPlay = false;
+            }
         }
 
         if (animation.Current != nextAnimation)

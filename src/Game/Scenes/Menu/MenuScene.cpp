@@ -44,7 +44,7 @@ void MenuScene::Init()
     _title.setFillColor(sf::Color(255, 230, 90));
     _title.setOutlineColor(sf::Color::Black);
     _title.setOutlineThickness(3.f);
-    _title.setPosition({380.f, 110.f});
+    _title.setPosition({410.f, 110.f});
 
     _playButton.setSize({320.f, 92.f});
     _playButton.setOrigin(_playButton.getSize() / 2.f);
@@ -57,12 +57,12 @@ void MenuScene::Init()
     _playText.setString("Play");
     _playText.setCharacterSize(46);
     _playText.setFillColor(sf::Color::White);
-    _playText.setPosition({585.f, 308.f});
+    _playText.setPosition({605.f, 308.f});
 
     _exitText.setString("Exit");
     _exitText.setCharacterSize(46);
     _exitText.setFillColor(sf::Color::White);
-    _exitText.setPosition({590.f, 438.f});
+    _exitText.setPosition({610.f, 438.f});
 
     std::ostringstream bestText;
     const float best = LoadBestTime();

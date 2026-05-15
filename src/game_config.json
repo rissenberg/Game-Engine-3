@@ -6,10 +6,13 @@
     "SM": 20,
     "GY": 1,
     "ShootCooldown": 0.35,
+    "ShootAnimationTime": 0.18,
     "BasePose": "IdleAnim",
     "RunPose": "RunAnim",
     "JumpPose": "JumpAnim",
-    "Animations": ["IdleAnim", "RunAnim", "JumpAnim"]
+    "ShootIdlePose": "ShootIdleAnim",
+    "ShootRunPose": "ShootRunAnim",
+    "Animations": ["IdleAnim", "RunAnim", "JumpAnim", "ShootIdleAnim", "ShootRunAnim"]
   },
   "Bullet": {
     "BaseTexture": "Bullet",

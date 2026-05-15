@@ -44,7 +44,9 @@ int GameScene::CreatePlayer(const sf::Vector2f position)
         1,
         false,
         0.f,
-        player.value("ShootCooldown", 0.35f)
+        player.value("ShootCooldown", 0.35f),
+        0.f,
+        player.value("ShootAnimationTime", 0.18f)
     });
 
     AnimatorComponent animator;

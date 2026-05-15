@@ -27,6 +27,7 @@ public:
     void RemoveEntity(int e);
 
     EntityId GetPackedEntity(int e) const;
+    std::vector<int> AliveEntities() const;
     bool UnpackEntity(const EntityId& eId, int& e) const;
 
     bool IsEntityAlive(int e) const override;

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <iomanip>
 #include <sstream>
+#include <vector>
 
 #include <imgui.h>
 
@@ -160,6 +161,60 @@ void GameScene::DrawDebugWindow()
         {
             for (const auto& [name, font] : gameEngine.Assets().GetFonts())
                 ImGui::Button(name.c_str(), ImVec2(180.f, 28.f));
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("Entities"))
+        {
+            auto& transforms = world.GetStorage<TransformComponent>();
+            auto& sprites = world.GetStorage<SpriteComponent>();
+            auto& velocities = world.GetStorage<VelocityComponent>();
+            auto& boxes = world.GetStorage<BoundingBoxComponent>();
+            auto& circles = world.GetStorage<CircleColliderComponent>();
+            auto& animators = world.GetStorage<AnimatorComponent>();
+            auto& animationStates = world.GetStorage<AnimationStateComponent>();
+            auto& players = world.GetStorage<PlayerTag>();
+            auto& tiles = world.GetStorage<TileTag>();
+            auto& bricks = world.GetStorage<BrickTag>();
+            auto& decorations = world.GetStorage<DecorTag>();
+            auto& finishes = world.GetStorage<FinishTag>();
+            auto& bullets = world.GetStorage<BulletTag>();
+            auto& destroyAfterAnimation = world.GetStorage<DestroyAfterAnimationTag>();
+            auto& defaultCameras = world.GetStorage<DefaultCameraTag>();
+            auto& followCameras = world.GetStorage<FollowXCameraTag>();
+
+            const auto entities = world.AliveEntities();
+            ImGui::Text("Alive entities: %zu", entities.size());
+            ImGui::Separator();
+
+            for (const int entity : entities)
+            {
+                std::vector<const char*> components;
+                if (transforms.Has(entity)) components.push_back("Transform");
+                if (sprites.Has(entity)) components.push_back("Sprite");
+                if (velocities.Has(entity)) components.push_back("Velocity");
+                if (boxes.Has(entity)) components.push_back("Box");
+                if (circles.Has(entity)) components.push_back("Circle");
+                if (animators.Has(entity)) components.push_back("Animator");
+                if (animationStates.Has(entity)) components.push_back("AnimationState");
+                if (players.Has(entity)) components.push_back("Player");
+                if (tiles.Has(entity)) components.push_back("Tile");
+                if (bricks.Has(entity)) components.push_back("Brick");
+                if (decorations.Has(entity)) components.push_back("Decor");
+                if (finishes.Has(entity)) components.push_back("Finish");
+                if (bullets.Has(entity)) components.push_back("Bullet");
+                if (destroyAfterAnimation.Has(entity)) components.push_back("DestroyAfterAnimation");
+                if (defaultCameras.Has(entity)) components.push_back("DefaultCamera");
+                if (followCameras.Has(entity)) components.push_back("FollowXCamera");
+
+                std::ostringstream label;
+                label << "Entity " << entity;
+                if (ImGui::TreeNode(label.str().c_str()))
+                {
+                    for (const auto* component : components)
+                        ImGui::BulletText("%s", component);
+                    ImGui::TreePop();
+                }
+            }
             ImGui::EndTabItem();
         }
         ImGui::EndTabBar();

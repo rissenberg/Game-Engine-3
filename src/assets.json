@@ -13,6 +13,14 @@
       "path": "Assets/Animations/MegaJump.png"
     },
     {
+      "name": "TexShootIdle",
+      "path": "Assets/Animations/MegaShootIdle.png"
+    },
+    {
+      "name": "TexShootRun",
+      "path": "Assets/Animations/MegaShootRun.png"
+    },
+    {
       "name": "TexExplosion",
       "path": "Assets/Animations/explosion.png"
     },
@@ -91,6 +99,18 @@
       "textureName": "TexJump",
       "frameCount": 1,
       "frameDuration": 1
+    },
+    {
+      "name": "ShootIdleAnim",
+      "textureName": "TexShootIdle",
+      "frameCount": 1,
+      "frameDuration": 1
+    },
+    {
+      "name": "ShootRunAnim",
+      "textureName": "TexShootRun",
+      "frameCount": 3,
+      "frameDuration": 8
     },
     {
       "name": "ExplosionAnim",

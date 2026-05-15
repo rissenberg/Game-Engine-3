@@ -66,6 +66,8 @@ struct PlayerTag
     bool OnGround = false;
     float ShootCooldown = 0.f;
     float ShootDelay = 0.35f;
+    float ShootAnimationTimer = 0.f;
+    float ShootAnimationTime = 0.18f;
 };
 
 struct TileTag {};

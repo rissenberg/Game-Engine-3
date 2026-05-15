@@ -60,6 +60,18 @@ EntityId World::GetPackedEntity(const int e) const
     return _entities[e];
 }
 
+std::vector<int> World::AliveEntities() const
+{
+    std::vector<int> result;
+    result.reserve(_entities.size());
+    for (int e = 0; e < static_cast<int>(_entities.size()); ++e)
+    {
+        if (IsEntityAlive(e))
+            result.push_back(e);
+    }
+    return result;
+}
+
 bool World::UnpackEntity(const EntityId &eId, int &e) const
 {
     if (eId.Id < 0 || eId.Id >= static_cast<int>(_entities.size()))
