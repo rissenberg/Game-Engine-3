@@ -56,6 +56,7 @@ struct AnimationStateComponent
     size_t Tick = 0;
     bool Loop = true;
     bool Finished = false;
+    bool Playing = true;
 };
 
 struct PlayerTag

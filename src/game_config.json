@@ -21,6 +21,14 @@
     {
       "Name": "PipeRight",
       "BaseTexture": "Pipe R"
+    },
+    {
+      "Name": "PipeUpLeft",
+      "BaseTexture": "Pipe Up L"
+    },
+    {
+      "Name": "PipeUpRight",
+      "BaseTexture": "Pipe Up R"
     }
   ],
   "Tile": {

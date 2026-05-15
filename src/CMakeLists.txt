@@ -33,12 +33,9 @@ set(SOURCES main.cpp
 
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/Assets
         DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
-file(COPY assets.json
-        DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
-file(COPY game_config.json
-        DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
-file(COPY level.json
-        DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+configure_file(assets.json ${CMAKE_CURRENT_BINARY_DIR}/assets.json COPYONLY)
+configure_file(game_config.json ${CMAKE_CURRENT_BINARY_DIR}/game_config.json COPYONLY)
+configure_file(level.json ${CMAKE_CURRENT_BINARY_DIR}/level.json COPYONLY)
 if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Shaders)
         file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/Shaders
                 DESTINATION ${CMAKE_CURRENT_BINARY_DIR})

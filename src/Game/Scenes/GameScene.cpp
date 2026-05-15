@@ -23,6 +23,7 @@ namespace
     constexpr float HorizontalAcceleration = 1.00f;
     constexpr float GroundFriction = 0.5f;
     constexpr float AirFriction = 0.08f;
+    constexpr size_t PlayerIdleFrame = 1;
 
     float MoveTowards(const float current, const float target, const float step)
     {
@@ -100,7 +101,8 @@ void GameScene::LoadLevel()
             {
                 const int entity = CreateTexturedEntity(found->at("BaseTexture").get<std::string>(), position, true);
                 world.GetStorage<DecorTag>().Add(entity, DecorTag {});
-                if (name == "PipeLeft" || name == "PipeRight")
+                if (name == "PipeLeft" || name == "PipeRight" ||
+                    name == "PipeUpLeft" || name == "PipeUpRight")
                     world.GetStorage<TileTag>().Add(entity, TileTag {});
             }
         }
@@ -153,7 +155,7 @@ int GameScene::CreatePlayer(const sf::Vector2f position)
     }
     world.GetStorage<AnimatorComponent>().Add(entity, animator);
     world.GetStorage<AnimationStateComponent>().Add(entity, AnimationStateComponent {
-        player["BasePose"].get<std::string>(), 0, 0, true, false
+        player["BasePose"].get<std::string>(), 0, 0, true, false, false
     });
 
     const int camera = world.CreateEntity();
@@ -229,10 +231,8 @@ void GameScene::HandleInput()
         auto& velocity = velocities.Get(entity);
         auto& animation = animationStates.Get(entity);
 
-        const bool moveLeft = actionMap[Actions::MoveLeft]->Type() == Start; //||
-            //sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A);
-        const bool moveRight = actionMap[Actions::MoveRight]->Type() == Start; //||
-            //sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D);
+        const bool moveLeft = actionMap[Actions::MoveLeft]->Type() == Start;
+        const bool moveRight = actionMap[Actions::MoveRight]->Type() == Start;
 
         if (moveLeft && !moveRight)
         {
@@ -262,12 +262,14 @@ void GameScene::HandleInput()
             animation.Current = "RunAnim";
         }
 
-        if (!player.OnGround)
-            animation.Current = "RunAnim";
-        else if (std::abs(velocity.Value.x) > 0.01f)
-            animation.Current = "RunAnim";
-        else
-            animation.Current = _config["Player"]["BasePose"].get<std::string>();
+        animation.Current = _config["Player"]["BasePose"].get<std::string>();
+        animation.Playing = player.OnGround && std::abs(velocity.Value.x) > 0.01f;
+        if (!animation.Playing)
+        {
+            const auto& idleAnimation = *world.GetStorage<AnimatorComponent>().Get(entity).Animations.at(animation.Current);
+            animation.Frame = std::min(PlayerIdleFrame, idleAnimation.FrameCount() - 1);
+            animation.Tick = 0;
+        }
     }
 }
 
@@ -426,6 +428,9 @@ void GameScene::UpdateAnimations()
         const auto& animation = *animationIt->second;
         sprites.Get(entity).Texture = &animation.GetTexture();
         sprites.Get(entity).Size = animation.Size();
+
+        if (!state.Playing)
+            continue;
 
         if (++state.Tick >= animation.FrameDuration())
         {
