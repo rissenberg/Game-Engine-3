@@ -5,11 +5,14 @@
     "JY": 17,
     "SM": 20,
     "GY": 1,
-    "BasePose": "RunAnim",
-    "Animations": ["RunAnim"]
+    "ShootCooldown": 0.35,
+    "BasePose": "IdleAnim",
+    "RunPose": "RunAnim",
+    "JumpPose": "JumpAnim",
+    "Animations": ["IdleAnim", "RunAnim", "JumpAnim"]
   },
   "Bullet": {
-    "BaseTexture": "Tile1",
+    "BaseTexture": "Bullet",
     "SX": 12,
     "Radius": 10
   },
@@ -36,7 +39,7 @@
   },
   "Brick": {
     "BaseTexture": "Brick Tile",
-    "DestroyAnimation": "RunAnim"
+    "DestroyAnimation": "ExplosionAnim"
   },
   "Question": {
     "BaseTexture": "Question Tile",

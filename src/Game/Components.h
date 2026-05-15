@@ -64,6 +64,8 @@ struct PlayerTag
     sf::Vector2f Spawn {};
     int Facing = 1;
     bool OnGround = false;
+    float ShootCooldown = 0.f;
+    float ShootDelay = 0.35f;
 };
 
 struct TileTag {};

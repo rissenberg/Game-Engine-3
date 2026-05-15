@@ -1,6 +1,8 @@
 #ifndef GAMESCENE_H
 #define GAMESCENE_H
 
+#include <cstddef>
+
 #include <nlohmann/json.hpp>
 
 #include "../../GameEngine/Scene.h"
@@ -15,9 +17,18 @@ enum class RenderMode
 
 class GameScene final : public Scene
 {
+    static constexpr float TileSize = 64.f;
+    static constexpr float WindowWidth = 1280.f;
+    static constexpr float WindowHeight = 768.f;
+    static constexpr float HorizontalAcceleration = 1.00f;
+    static constexpr float GroundFriction = 0.5f;
+    static constexpr float AirFriction = 0.08f;
+
     nlohmann::json _config;
     float _elapsedTime = 0.f;
     bool _paused = false;
+    bool _backWasPressed = false;
+    bool _pauseWasPressed = false;
     RenderMode _renderMode = RenderMode::Textures;
     sf::View _worldView;
     sf::View _uiView;
@@ -31,8 +42,9 @@ class GameScene final : public Scene
     int CreateTile(const std::string& textureName, sf::Vector2f position, bool brick = false);
     int CreateFinish(sf::Vector2f position);
     int CreateBullet(sf::Vector2f position, int direction);
+    int CreateExplosion(sf::Vector2f position);
 
-    void HandleInput();
+    void HandleInput(float delta);
     void UpdatePhysics();
     void UpdateBullets();
     void UpdateAnimations();

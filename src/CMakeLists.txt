@@ -29,6 +29,10 @@ set(SOURCES main.cpp
         Game/Scenes/MenuScene.h
         Game/Scenes/GameScene.cpp
         Game/Scenes/GameScene.h
+        Game/Scenes/GameSceneLoad.cpp
+        Game/Scenes/GameSceneCreate.cpp
+        Game/Scenes/GameSceneUpdate.cpp
+        Game/Scenes/GameSceneDraw.cpp
 )
 
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/Assets

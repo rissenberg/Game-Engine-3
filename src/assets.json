@@ -5,12 +5,28 @@
       "path": "Assets/Animations/MegaRun.png"
     },
     {
+      "name": "TexIdle",
+      "path": "Assets/Animations/MegaIdle.png"
+    },
+    {
+      "name": "TexJump",
+      "path": "Assets/Animations/MegaJump.png"
+    },
+    {
+      "name": "TexExplosion",
+      "path": "Assets/Animations/explosion.png"
+    },
+    {
       "name": "Tile",
       "path": "Assets/Textures/tile.png"
     },
     {
       "name": "Tile1",
       "path": "Assets/Textures/tile1.png"
+    },
+    {
+      "name": "Bullet",
+      "path": "Assets/Textures/bullet.png"
     },
     {
       "name": "Brick Tile",
@@ -51,6 +67,24 @@
       "textureName": "TexRun",
       "frameCount": 3,
       "frameDuration": 10
+    },
+    {
+      "name": "IdleAnim",
+      "textureName": "TexIdle",
+      "frameCount": 3,
+      "frameDuration": 12
+    },
+    {
+      "name": "JumpAnim",
+      "textureName": "TexJump",
+      "frameCount": 1,
+      "frameDuration": 1
+    },
+    {
+      "name": "ExplosionAnim",
+      "textureName": "TexExplosion",
+      "frameCount": 12,
+      "frameDuration": 4
     }
   ],
   "Fonts": [

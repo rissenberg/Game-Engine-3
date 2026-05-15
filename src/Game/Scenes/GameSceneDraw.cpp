@@ -1,0 +1,168 @@
+#include "GameScene.h"
+
+#include <cmath>
+#include <iomanip>
+#include <sstream>
+
+#include <imgui.h>
+
+#include "../../GameEngine/GameEngine.h"
+#include "../AssetNames.h"
+
+void GameScene::Render()
+{
+    auto& window = gameEngine.Window();
+    window.clear(sf::Color(100, 100, 255));
+    window.setView(_worldView);
+
+    if (_renderMode == RenderMode::Textures)
+        DrawTextures();
+    else if (_renderMode == RenderMode::Colliders)
+        DrawColliders();
+    else
+    {
+        DrawTextures();
+        DrawGrid();
+    }
+
+    window.setView(_uiView);
+    DrawHud();
+    DrawDebugWindow();
+}
+
+void GameScene::DrawTextures()
+{
+    auto& window = gameEngine.Window();
+    auto& transforms = world.GetStorage<TransformComponent>();
+    auto& sprites = world.GetStorage<SpriteComponent>();
+    auto& states = world.GetStorage<AnimationStateComponent>();
+    auto& players = world.GetStorage<PlayerTag>();
+    auto& bullets = world.GetStorage<BulletTag>();
+
+    for (const int entity : sprites.Entities())
+    {
+        const auto& spriteComponent = sprites.Get(entity);
+        if (!spriteComponent.Texture)
+            continue;
+
+        sf::Sprite sprite(*spriteComponent.Texture);
+        if (states.Has(entity))
+        {
+            const auto& state = states.Get(entity);
+            const auto& animation = *world.GetStorage<AnimatorComponent>().Get(entity).Animations.at(state.Current);
+            sprite.setTextureRect(animation.FrameRect(state.Frame));
+        }
+
+        const auto& transform = transforms.Get(entity);
+        sprite.setOrigin({spriteComponent.Size.x / 2.f, spriteComponent.Size.y / 2.f});
+        sprite.setPosition(transform.Position);
+        if (players.Has(entity))
+            sprite.setScale({static_cast<float>(players.Get(entity).Facing), 1.f});
+        else if (bullets.Has(entity))
+            sprite.setScale({static_cast<float>(bullets.Get(entity).Direction), 1.f});
+        window.draw(sprite);
+    }
+}
+
+void GameScene::DrawColliders()
+{
+    auto& window = gameEngine.Window();
+    auto& transforms = world.GetStorage<TransformComponent>();
+    auto& boxes = world.GetStorage<BoundingBoxComponent>();
+    auto& circles = world.GetStorage<CircleColliderComponent>();
+
+    for (const int entity : boxes.Entities())
+    {
+        const auto& box = boxes.Get(entity);
+        sf::RectangleShape shape(box.Size);
+        shape.setOrigin(box.Size / 2.f);
+        shape.setPosition(transforms.Get(entity).Position);
+        shape.setFillColor(sf::Color::Transparent);
+        shape.setOutlineColor(sf::Color::Green);
+        shape.setOutlineThickness(2.f);
+        window.draw(shape);
+    }
+
+    for (const int entity : circles.Entities())
+    {
+        const auto& circle = circles.Get(entity);
+        sf::CircleShape shape(circle.Radius);
+        shape.setOrigin({circle.Radius, circle.Radius});
+        shape.setPosition(transforms.Get(entity).Position);
+        shape.setFillColor(sf::Color::Transparent);
+        shape.setOutlineColor(sf::Color::Yellow);
+        shape.setOutlineThickness(2.f);
+        window.draw(shape);
+    }
+}
+
+void GameScene::DrawGrid()
+{
+    auto& window = gameEngine.Window();
+    const float left = _worldView.getCenter().x - WindowWidth / 2.f;
+    const float right = _worldView.getCenter().x + WindowWidth / 2.f;
+
+    sf::VertexArray lines(sf::PrimitiveType::Lines);
+    for (float x = std::floor(left / TileSize) * TileSize; x <= right; x += TileSize)
+    {
+        lines.append({{x, 0.f}, sf::Color(255, 255, 255, 80)});
+        lines.append({{x, WindowHeight}, sf::Color(255, 255, 255, 80)});
+    }
+    for (float y = 0.f; y <= WindowHeight; y += TileSize)
+    {
+        lines.append({{left, y}, sf::Color(255, 255, 255, 80)});
+        lines.append({{right, y}, sf::Color(255, 255, 255, 80)});
+    }
+    window.draw(lines);
+}
+
+void GameScene::DrawHud()
+{
+    std::ostringstream text;
+    text << "Time: " << std::fixed << std::setprecision(2) << _elapsedTime << "s";
+    if (_paused)
+        text << "  PAUSE";
+
+    sf::Text hud(gameEngine.Assets().GetFont(Assets::BaseFont));
+    hud.setString(text.str());
+    hud.setCharacterSize(24);
+    hud.setFillColor(sf::Color::White);
+    hud.setOutlineColor(sf::Color::Black);
+    hud.setOutlineThickness(2.f);
+    hud.setPosition({20.f, 16.f});
+    gameEngine.Window().draw(hud);
+}
+
+void GameScene::DrawDebugWindow()
+{
+    ImGui::Begin("Render");
+    int mode = static_cast<int>(_renderMode);
+    ImGui::RadioButton("Textures", &mode, 0);
+    ImGui::RadioButton("Colliders", &mode, 1);
+    ImGui::RadioButton("Grid", &mode, 2);
+    _renderMode = static_cast<RenderMode>(mode);
+
+    if (ImGui::BeginTabBar("AssetsTabs"))
+    {
+        if (ImGui::BeginTabItem("Textures"))
+        {
+            for (const auto& [name, texture] : gameEngine.Assets().GetTextures())
+                ImGui::Button(name.c_str(), ImVec2(180.f, 28.f));
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("Animations"))
+        {
+            for (const auto& [name, animation] : gameEngine.Assets().GetAnimations())
+                ImGui::Button(name.c_str(), ImVec2(180.f, 28.f));
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("Fonts"))
+        {
+            for (const auto& [name, font] : gameEngine.Assets().GetFonts())
+                ImGui::Button(name.c_str(), ImVec2(180.f, 28.f));
+            ImGui::EndTabItem();
+        }
+        ImGui::EndTabBar();
+    }
+    ImGui::End();
+}
