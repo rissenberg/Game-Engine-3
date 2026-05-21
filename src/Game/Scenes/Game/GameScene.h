@@ -2,18 +2,15 @@
 #define GAMESCENE_H
 
 #include <cstddef>
+#include <memory>
 
 #include <nlohmann/json.hpp>
 
 #include "../../../GameEngine/Scene.h"
 #include "../../Components.h"
+#include "../../../Sample/Components/GameSystemsContext.h"
 
-enum class RenderMode
-{
-    Textures,
-    Colliders,
-    Grid
-};
+class RenderSystem;
 
 class GameScene final : public Scene
 {
@@ -32,6 +29,8 @@ class GameScene final : public Scene
     RenderMode _renderMode = RenderMode::Textures;
     sf::View _worldView;
     sf::View _uiView;
+    GameSystemsContext _systemsContext;
+    std::shared_ptr<RenderSystem> _renderSystem;
 
     void LoadConfig();
     void LoadLevel();
@@ -41,24 +40,8 @@ class GameScene final : public Scene
     int CreatePlayer(sf::Vector2f position);
     int CreateTile(const std::string& textureName, sf::Vector2f position, bool brick = false);
     int CreateFinish(sf::Vector2f position);
-    int CreateBullet(sf::Vector2f position, int direction);
-    int CreateExplosion(sf::Vector2f position);
 
-    void HandleInput(float delta);
-    void UpdatePhysics();
-    void UpdateBullets();
-    void UpdateAnimations();
-    void UpdateCamera();
     void SaveBestTime() const;
-
-    void DrawTextures();
-    void DrawColliders();
-    void DrawGrid();
-    void DrawHud();
-    void DrawDebugWindow();
-
-    bool Intersects(int a, int b) const;
-    sf::FloatRect Bounds(int entity) const;
 
 public:
     explicit GameScene(GameEngine& gameEngine);

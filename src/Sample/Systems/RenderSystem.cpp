@@ -1,94 +1,40 @@
-#include "GameScene.h"
+#include "RenderSystem.h"
 
-#include <algorithm>
 #include <cmath>
 #include <iomanip>
 #include <sstream>
-#include <unordered_map>
 #include <vector>
-
-#include <SFML/Graphics/RenderTexture.hpp>
 
 #include <imgui-SFML.h>
 #include <imgui.h>
 
-#include "../../../GameEngine/GameEngine.h"
-#include "../../AssetNames.h"
+#include "../../Game/AssetNames.h"
+#include "../../Game/Components.h"
+#include "../Utils/RenderUtils.h"
 
-namespace
+RenderSystem::RenderSystem(World& world, GameSystemsContext& context)
+    : ISystem(world),
+      _context(context)
 {
-    sf::Vector2f PreviewSize(const sf::Vector2i size)
-    {
-        constexpr float MinPreviewSide = 32.f;
-        constexpr float MaxPreviewSide = 96.f;
-
-        const float width = static_cast<float>(size.x);
-        const float height = static_cast<float>(size.y);
-        if (width <= 0.f || height <= 0.f)
-            return {MinPreviewSide, MinPreviewSide};
-
-        const float largestSide = std::max(width, height);
-        float scale = MaxPreviewSide / largestSide;
-        if (largestSide < MinPreviewSide)
-            scale = MinPreviewSide / largestSide;
-
-        return {width * scale, height * scale};
-    }
-
-    sf::Vector2f PreviewSize(const sf::Vector2u size)
-    {
-        return PreviewSize(sf::Vector2i(static_cast<int>(size.x), static_cast<int>(size.y)));
-    }
-
-    size_t PreviewFrame(const Animation& animation)
-    {
-        if (animation.FrameCount() <= 1)
-            return 0;
-
-        const double frameDuration = std::max<size_t>(1, animation.FrameDuration());
-        const auto frame = static_cast<size_t>(ImGui::GetTime() * 60.0 / frameDuration);
-        return frame % animation.FrameCount();
-    }
-
-    sf::RenderTexture& FontPreview(const std::string& name, const sf::Font& font)
-    {
-        static std::unordered_map<std::string, sf::RenderTexture> previews;
-
-        auto [it, inserted] = previews.try_emplace(name);
-        auto& preview = it->second;
-        if (inserted && !preview.resize({220, 52}))
-            return preview;
-
-        preview.clear(sf::Color(34, 36, 44));
-
-        sf::RectangleShape border({218.f, 50.f});
-        border.setPosition({1.f, 1.f});
-        border.setFillColor(sf::Color(48, 52, 64));
-        border.setOutlineColor(sf::Color(90, 96, 116));
-        border.setOutlineThickness(1.f);
-        preview.draw(border);
-
-        sf::Text text(font);
-        text.setString(name);
-        text.setCharacterSize(24);
-        text.setFillColor(sf::Color::White);
-        text.setPosition({14.f, 10.f});
-        preview.draw(text);
-
-        preview.display();
-        return preview;
-    }
 }
 
-void GameScene::Render()
+void RenderSystem::OnInit()
 {
-    auto& window = gameEngine.Window();
-    window.clear(sf::Color(100, 100, 255));
-    window.setView(_worldView);
+}
 
-    if (_renderMode == RenderMode::Textures)
+void RenderSystem::OnUpdate()
+{
+}
+
+void RenderSystem::Render()
+{
+    auto& window = *_context.Window;
+    window.clear(sf::Color(100, 100, 255));
+    window.setView(*_context.WorldView);
+
+    if (*_context.CurrentRenderMode == RenderMode::Textures)
         DrawTextures();
-    else if (_renderMode == RenderMode::Colliders)
+    else if (*_context.CurrentRenderMode == RenderMode::Colliders)
         DrawColliders();
     else
     {
@@ -96,14 +42,14 @@ void GameScene::Render()
         DrawGrid();
     }
 
-    window.setView(_uiView);
+    window.setView(*_context.UiView);
     DrawHud();
     DrawDebugWindow();
 }
 
-void GameScene::DrawTextures()
+void RenderSystem::DrawTextures()
 {
-    auto& window = gameEngine.Window();
+    auto& window = *_context.Window;
     auto& transforms = world.GetStorage<TransformComponent>();
     auto& sprites = world.GetStorage<SpriteComponent>();
     auto& states = world.GetStorage<AnimationStateComponent>();
@@ -135,9 +81,9 @@ void GameScene::DrawTextures()
     }
 }
 
-void GameScene::DrawColliders()
+void RenderSystem::DrawColliders()
 {
-    auto& window = gameEngine.Window();
+    auto& window = *_context.Window;
     auto& transforms = world.GetStorage<TransformComponent>();
     auto& boxes = world.GetStorage<BoundingBoxComponent>();
     auto& circles = world.GetStorage<CircleColliderComponent>();
@@ -167,19 +113,19 @@ void GameScene::DrawColliders()
     }
 }
 
-void GameScene::DrawGrid()
+void RenderSystem::DrawGrid()
 {
-    auto& window = gameEngine.Window();
-    const float left = _worldView.getCenter().x - WindowWidth / 2.f;
-    const float right = _worldView.getCenter().x + WindowWidth / 2.f;
+    auto& window = *_context.Window;
+    const float left = _context.WorldView->getCenter().x - _context.WindowWidth / 2.f;
+    const float right = _context.WorldView->getCenter().x + _context.WindowWidth / 2.f;
 
     sf::VertexArray lines(sf::PrimitiveType::Lines);
-    for (float x = std::floor(left / TileSize) * TileSize; x <= right; x += TileSize)
+    for (float x = std::floor(left / _context.TileSize) * _context.TileSize; x <= right; x += _context.TileSize)
     {
         lines.append({{x, 0.f}, sf::Color(255, 255, 255, 80)});
-        lines.append({{x, WindowHeight}, sf::Color(255, 255, 255, 80)});
+        lines.append({{x, _context.WindowHeight}, sf::Color(255, 255, 255, 80)});
     }
-    for (float y = 0.f; y <= WindowHeight; y += TileSize)
+    for (float y = 0.f; y <= _context.WindowHeight; y += _context.TileSize)
     {
         lines.append({{left, y}, sf::Color(255, 255, 255, 80)});
         lines.append({{right, y}, sf::Color(255, 255, 255, 80)});
@@ -187,41 +133,45 @@ void GameScene::DrawGrid()
     window.draw(lines);
 }
 
-void GameScene::DrawHud()
+void RenderSystem::DrawHud()
 {
     std::ostringstream text;
-    text << "Time: " << std::fixed << std::setprecision(2) << _elapsedTime << "s";
-    if (_paused)
+    text << "Time: " << std::fixed << std::setprecision(2) << *_context.ElapsedTime << "s";
+    if (*_context.Paused)
         text << "  PAUSE";
 
-    sf::Text hud(gameEngine.Assets().GetFont(Assets::BaseFont));
+    sf::Text hud(_context.Assets->GetFont(Assets::BaseFont));
     hud.setString(text.str());
     hud.setCharacterSize(24);
     hud.setFillColor(sf::Color::White);
     hud.setOutlineColor(sf::Color::Black);
     hud.setOutlineThickness(2.f);
     hud.setPosition({20.f, 16.f});
-    gameEngine.Window().draw(hud);
+    _context.Window->draw(hud);
 }
 
-void GameScene::DrawDebugWindow()
+void RenderSystem::DrawDebugWindow()
 {
     ImGui::Begin("Render");
-    int mode = static_cast<int>(_renderMode);
+    int mode = static_cast<int>(*_context.CurrentRenderMode);
     ImGui::RadioButton("Textures", &mode, 0);
     ImGui::RadioButton("Colliders", &mode, 1);
     ImGui::RadioButton("Grid", &mode, 2);
-    _renderMode = static_cast<RenderMode>(mode);
+    *_context.CurrentRenderMode = static_cast<RenderMode>(mode);
 
     if (ImGui::BeginTabBar("AssetsTabs"))
     {
         if (ImGui::BeginTabItem("Textures"))
         {
-            for (const auto& [name, texture] : gameEngine.Assets().GetTextures())
+            for (const auto& [name, texture] : _context.Assets->GetTextures())
             {
                 ImGui::PushID(name.c_str());
                 ImGui::TextUnformatted(name.c_str());
-                ImGui::Image(texture, PreviewSize(texture.getSize()), sf::Color::White, sf::Color(255, 255, 255, 80));
+                ImGui::Image(
+                    texture,
+                    RenderUtils::PreviewSize(texture.getSize()),
+                    sf::Color::White,
+                    sf::Color(255, 255, 255, 80));
                 ImGui::Separator();
                 ImGui::PopID();
             }
@@ -229,14 +179,18 @@ void GameScene::DrawDebugWindow()
         }
         if (ImGui::BeginTabItem("Animations"))
         {
-            for (const auto& [name, animation] : gameEngine.Assets().GetAnimations())
+            for (const auto& [name, animation] : _context.Assets->GetAnimations())
             {
                 ImGui::PushID(name.c_str());
                 ImGui::Text("%s (%zu frames)", name.c_str(), animation.FrameCount());
 
                 sf::Sprite sprite(animation.GetTexture());
-                sprite.setTextureRect(animation.FrameRect(PreviewFrame(animation)));
-                ImGui::Image(sprite, PreviewSize(animation.Size()), sf::Color::White, sf::Color(255, 255, 255, 80));
+                sprite.setTextureRect(animation.FrameRect(RenderUtils::PreviewFrame(animation)));
+                ImGui::Image(
+                    sprite,
+                    RenderUtils::PreviewSize(animation.Size()),
+                    sf::Color::White,
+                    sf::Color(255, 255, 255, 80));
 
                 ImGui::Separator();
                 ImGui::PopID();
@@ -245,11 +199,11 @@ void GameScene::DrawDebugWindow()
         }
         if (ImGui::BeginTabItem("Fonts"))
         {
-            for (const auto& [name, font] : gameEngine.Assets().GetFonts())
+            for (const auto& [name, font] : _context.Assets->GetFonts())
             {
                 ImGui::PushID(name.c_str());
                 ImGui::TextUnformatted(name.c_str());
-                ImGui::Image(FontPreview(name, font), sf::Vector2f(220.f, 52.f));
+                ImGui::Image(RenderUtils::FontPreview(name, font), sf::Vector2f(220.f, 52.f));
                 ImGui::Separator();
                 ImGui::PopID();
             }

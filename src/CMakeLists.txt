@@ -32,7 +32,24 @@ set(SOURCES main.cpp
         Game/Scenes/Game/GameSceneLoad.cpp
         Game/Scenes/Game/GameSceneCreate.cpp
         Game/Scenes/Game/GameSceneUpdate.cpp
-        Game/Scenes/Game/GameSceneDraw.cpp
+        Sample/Components/GameSystemsContext.h
+        Sample/Components/RenderMode.h
+        Sample/Utils/GameWorldUtils.cpp
+        Sample/Utils/GameWorldUtils.h
+        Sample/Utils/RenderUtils.cpp
+        Sample/Utils/RenderUtils.h
+        Sample/Systems/PlayerInputSystem.cpp
+        Sample/Systems/PlayerInputSystem.h
+        Sample/Systems/PhysicsSystem.cpp
+        Sample/Systems/PhysicsSystem.h
+        Sample/Systems/BulletSystem.cpp
+        Sample/Systems/BulletSystem.h
+        Sample/Systems/AnimationSystem.cpp
+        Sample/Systems/AnimationSystem.h
+        Sample/Systems/CameraSystem.cpp
+        Sample/Systems/CameraSystem.h
+        Sample/Systems/RenderSystem.cpp
+        Sample/Systems/RenderSystem.h
 )
 
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/Assets

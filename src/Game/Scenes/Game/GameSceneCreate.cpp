@@ -82,39 +82,3 @@ int GameScene::CreateFinish(const sf::Vector2f position)
     world.GetStorage<FinishTag>().Add(entity, FinishTag {});
     return entity;
 }
-
-int GameScene::CreateBullet(const sf::Vector2f position, const int direction)
-{
-    const auto& bullet = _config[Assets::Bullet];
-    const int entity = CreateTexturedEntity(bullet["BaseTexture"].get<std::string>(), position, true);
-    world.GetStorage<BulletTag>().Add(entity, BulletTag {direction});
-    world.GetStorage<VelocityComponent>().Add(entity, VelocityComponent {
-        {direction * bullet["SX"].get<float>(), 0.f},
-        0.f,
-        0.f,
-        bullet["SX"].get<float>()
-    });
-    world.GetStorage<CircleColliderComponent>().Add(entity, CircleColliderComponent {
-        bullet["Radius"].get<float>()
-    });
-    return entity;
-}
-
-int GameScene::CreateExplosion(const sf::Vector2f position)
-{
-    const int entity = world.CreateEntity();
-    const auto destroyAnimation = _config[Objects::Brick]["DestroyAnimation"].get<std::string>();
-    const auto& animation = gameEngine.Assets().GetAnimation(destroyAnimation);
-
-    world.GetStorage<TransformComponent>().Add(entity, TransformComponent {position, position});
-    world.GetStorage<SpriteComponent>().Add(entity, SpriteComponent {&animation.GetTexture(), animation.Size()});
-
-    AnimatorComponent animator;
-    animator.Animations[destroyAnimation] = &animation;
-    world.GetStorage<AnimatorComponent>().Add(entity, animator);
-    world.GetStorage<AnimationStateComponent>().Add(entity, AnimationStateComponent {
-        destroyAnimation, 0, 0, false, false, true
-    });
-    world.GetStorage<DestroyAfterAnimationTag>().Add(entity, DestroyAfterAnimationTag {});
-    return entity;
-}
